@@ -1,0 +1,29 @@
+# Render.com blueprint for Signifya Attendance
+# https://render.com/docs/blueprint-spec
+# Push to GitHub, then: Render Dashboard → New → Blueprint → Connect repo
+
+services:
+  - type: web
+    name: signifya-attendance
+    runtime: node
+
+    buildCommand: npm install && npx prisma generate && npm run build
+    startCommand: npm run start
+
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_1_EMAIL
+        sync: false
+      - key: ADMIN_1_PASSWORD
+        sync: false
+      - key: ADMIN_1_NAME
+        sync: false
+      # Optional: add ADMIN_2_EMAIL, ADMIN_2_PASSWORD, ADMIN_2_NAME, etc. in the Dashboard
+
+    # Free tier: instance spins down after ~15 min idle; first request may be slow
+    # plan: free

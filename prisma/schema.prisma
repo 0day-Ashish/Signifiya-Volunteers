@@ -1,0 +1,58 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Admin {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  name         String
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  volunteers         Volunteer[]
+  attendanceRecords  AttendanceRecord[]
+
+  @@map("admins")
+}
+
+model Volunteer {
+  id             String   @id @default(cuid())
+  name           String
+  teamId         String   @map("team_id")
+  rollNo         String?  @map("roll_no")
+  registrationNo String?  @map("registration_no")
+  year           String?
+  department     String?
+  adminId        String   @map("admin_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  admin             Admin              @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  attendanceRecords AttendanceRecord[]
+
+  @@map("volunteers")
+}
+
+model AttendanceRecord {
+  id               String   @id @default(cuid())
+  volunteerId      String   @map("volunteer_id")
+  date             String   // YYYY-MM-DD
+  assignedStartTime String  @map("assigned_start_time") // HH:mm
+  assignedEndTime   String  @map("assigned_end_time")   // HH:mm
+  coreTeamMember   String   @map("core_team_member")
+  eligibleSlots    Int[]    @map("eligible_slots")      // Array of class slot IDs
+  justification    String?  @db.Text
+  adminId          String   @map("admin_id")            // Admin who marked it
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  volunteer Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  admin     Admin     @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@map("attendance_records")
+}
