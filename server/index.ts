@@ -119,20 +119,24 @@ app.get("/api/attendance", requireAuth, async (req, res) => {
 
   // Map to frontend shape (volunteerTeam, volunteerTeamColor from constants)
   const TEAM_COLORS: Record<string, string> = {
-    logistics: "bg-blue-500/20 text-blue-300 border-blue-500/50",
-    media: "bg-purple-500/20 text-purple-300 border-purple-500/50",
-    tech: "bg-emerald-500/20 text-emerald-300 border-emerald-500/50",
-    hospitality: "bg-rose-500/20 text-rose-300 border-rose-500/50",
-    security: "bg-slate-500/20 text-slate-300 border-slate-500/50",
-    outreach: "bg-amber-500/20 text-amber-300 border-amber-500/50",
+    "execution-cell": "bg-blue-500/20 text-blue-300 border-blue-500/50",
+    "volunteer-event-manager": "bg-purple-500/20 text-purple-300 border-purple-500/50",
+    finance: "bg-emerald-500/20 text-emerald-300 border-emerald-500/50",
+    tech: "bg-cyan-500/20 text-cyan-300 border-cyan-500/50",
+    media: "bg-rose-500/20 text-rose-300 border-rose-500/50",
+    branding: "bg-amber-500/20 text-amber-300 border-amber-500/50",
+    documentation: "bg-indigo-500/20 text-indigo-300 border-indigo-500/50",
+    decoration: "bg-violet-500/20 text-violet-300 border-violet-500/50",
   };
   const TEAM_NAMES: Record<string, string> = {
-    logistics: "Logistics",
-    media: "Media & Design",
-    tech: "Technical",
-    hospitality: "Hospitality",
-    security: "Security",
-    outreach: "Outreach",
+    "execution-cell": "Execution Cell",
+    "volunteer-event-manager": "Volunteer/Event Manager",
+    finance: "Finance",
+    tech: "Tech",
+    media: "Media",
+    branding: "Branding",
+    documentation: "Documentation",
+    decoration: "Decoration",
   };
 
   const out = records.map((r) => {
@@ -188,20 +192,24 @@ app.post("/api/attendance", requireAuth, async (req, res) => {
   });
 
   const TEAM_COLORS: Record<string, string> = {
-    logistics: "bg-blue-500/20 text-blue-300 border-blue-500/50",
-    media: "bg-purple-500/20 text-purple-300 border-purple-500/50",
-    tech: "bg-emerald-500/20 text-emerald-300 border-emerald-500/50",
-    hospitality: "bg-rose-500/20 text-rose-300 border-rose-500/50",
-    security: "bg-slate-500/20 text-slate-300 border-slate-500/50",
-    outreach: "bg-amber-500/20 text-amber-300 border-amber-500/50",
+    "execution-cell": "bg-blue-500/20 text-blue-300 border-blue-500/50",
+    "volunteer-event-manager": "bg-purple-500/20 text-purple-300 border-purple-500/50",
+    finance: "bg-emerald-500/20 text-emerald-300 border-emerald-500/50",
+    tech: "bg-cyan-500/20 text-cyan-300 border-cyan-500/50",
+    media: "bg-rose-500/20 text-rose-300 border-rose-500/50",
+    branding: "bg-amber-500/20 text-amber-300 border-amber-500/50",
+    documentation: "bg-indigo-500/20 text-indigo-300 border-indigo-500/50",
+    decoration: "bg-violet-500/20 text-violet-300 border-violet-500/50",
   };
   const TEAM_NAMES: Record<string, string> = {
-    logistics: "Logistics",
-    media: "Media & Design",
-    tech: "Technical",
-    hospitality: "Hospitality",
-    security: "Security",
-    outreach: "Outreach",
+    "execution-cell": "Execution Cell",
+    "volunteer-event-manager": "Volunteer/Event Manager",
+    finance: "Finance",
+    tech: "Tech",
+    media: "Media",
+    branding: "Branding",
+    documentation: "Documentation",
+    decoration: "Decoration",
   };
 
   res.status(201).json({

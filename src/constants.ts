@@ -7,12 +7,14 @@ export const COLLEGE_HOURS = {
 };
 
 export const VOLUNTEER_TEAMS: Team[] = [
-  { id: 'logistics', name: 'Logistics', color: 'bg-blue-500/20 text-blue-300 border-blue-500/50' },
-  { id: 'media', name: 'Media & Design', color: 'bg-purple-500/20 text-purple-300 border-purple-500/50' },
-  { id: 'tech', name: 'Technical', color: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50' },
-  { id: 'hospitality', name: 'Hospitality', color: 'bg-rose-500/20 text-rose-300 border-rose-500/50' },
-  { id: 'security', name: 'Security', color: 'bg-slate-500/20 text-slate-300 border-slate-500/50' },
-  { id: 'outreach', name: 'Outreach', color: 'bg-amber-500/20 text-amber-300 border-amber-500/50' },
+  { id: 'execution-cell', name: 'Execution Cell', color: 'bg-blue-500/20 text-blue-300 border-blue-500/50' },
+  { id: 'volunteer-event-manager', name: 'Volunteer/Event Manager', color: 'bg-purple-500/20 text-purple-300 border-purple-500/50' },
+  { id: 'finance', name: 'Finance', color: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50' },
+  { id: 'tech', name: 'Tech', color: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/50' },
+  { id: 'media', name: 'Media', color: 'bg-rose-500/20 text-rose-300 border-rose-500/50' },
+  { id: 'branding', name: 'Branding', color: 'bg-amber-500/20 text-amber-300 border-amber-500/50' },
+  { id: 'documentation', name: 'Documentation', color: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/50' },
+  { id: 'decoration', name: 'Decoration', color: 'bg-violet-500/20 text-violet-300 border-violet-500/50' },
 ];
 
 export const CLASS_SLOTS: ClassSlot[] = [
@@ -40,8 +42,6 @@ export const DEPARTMENTS = [
   "EEE",
   "MECH",
   "CIVIL",
-  "IT",
-  "BBA",
   "BCA",
   "Other",
 ];

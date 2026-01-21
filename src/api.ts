@@ -67,10 +67,17 @@ export async function createVolunteer(data: {
 }
 
 export async function deleteVolunteer(id: string): Promise<void> {
-  const res = await apiFetch(`/volunteers/${id}`, { method: "DELETE" });
+  const res = await apiFetch(`/volunteers/${encodeURIComponent(id)}`, { method: "DELETE" });
   if (!res.ok) {
-    const j = await res.json().catch(() => ({}));
-    throw new Error(j.error || "Failed to delete volunteer");
+    const text = await res.text();
+    let j: { error?: string; message?: string } = {};
+    try {
+      j = text ? JSON.parse(text) : {};
+    } catch {
+      // non-JSON response
+    }
+    const msg = j.error || j.message || (text && text.length < 120 ? text : `Request failed (${res.status})`);
+    throw new Error(msg);
   }
 }
 

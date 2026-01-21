@@ -59,6 +59,7 @@ const App: React.FC = () => {
   const [recordToDelete, setRecordToDelete] = useState<AttendanceRecordResponse | null>(null);
   const [volunteerToDelete, setVolunteerToDelete] = useState<Volunteer | null>(null);
   const [deleteAttendanceError, setDeleteAttendanceError] = useState("");
+  const [deleteVolunteerError, setDeleteVolunteerError] = useState("");
   const [volunteerError, setVolunteerError] = useState("");
   const [attendanceError, setAttendanceError] = useState("");
 
@@ -71,6 +72,7 @@ const App: React.FC = () => {
     year: YEARS[0],
     department: DEPARTMENTS[0],
   });
+  const [departmentOther, setDepartmentOther] = useState("");
 
   // Attendance Form State
   const [attendanceData, setAttendanceData] = useState({
@@ -127,7 +129,7 @@ const App: React.FC = () => {
         rollNo: newVolunteer.rollNo || undefined,
         registrationNo: newVolunteer.registrationNo || undefined,
         year: newVolunteer.year || undefined,
-        department: newVolunteer.department || undefined,
+        department: newVolunteer.department === "Other" ? (departmentOther?.trim() || undefined) : (newVolunteer.department || undefined),
       });
       setNewVolunteer({
         name: "",
@@ -137,6 +139,7 @@ const App: React.FC = () => {
         year: YEARS[0],
         department: DEPARTMENTS[0],
       });
+      setDepartmentOther("");
       setShowVolunteerForm(false);
       loadVolunteers();
     } catch (err) {
@@ -164,12 +167,13 @@ const App: React.FC = () => {
   };
 
   const handleDeleteVolunteer = async (id: string) => {
+    setDeleteVolunteerError("");
     try {
       await deleteVolunteer(id);
       loadVolunteers();
       setVolunteerToDelete(null);
-    } catch {
-      // ignore
+    } catch (err) {
+      setDeleteVolunteerError(err instanceof Error ? err.message : "Failed to delete volunteer");
     }
   };
 
@@ -192,9 +196,9 @@ const App: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen pb-12 bg-slate-900">
+    <div className="min-h-screen pb-12 bg-black">
       {/* Header */}
-      <header className="bg-slate-800/95 border-b border-slate-700 sticky top-0 z-10 no-print backdrop-blur-sm">
+      <header className="bg-black/95 border-b border-white/60 sticky top-0 z-10 no-print backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-14 sm:h-16">
             <div className="flex items-center gap-2 min-w-0">
@@ -211,7 +215,7 @@ const App: React.FC = () => {
               <span className="text-slate-400 text-sm hidden lg:inline truncate max-w-[120px]">{auth.admin.name}</span>
               <button 
                 onClick={() => { setVolunteerError(""); setShowVolunteerForm(true); }}
-                className="text-slate-300 hover:text-indigo-400 px-2 py-2 lg:px-3 rounded-lg flex items-center gap-2 text-sm font-semibold transition-all border border-transparent hover:border-slate-600"
+                className="text-slate-300 hover:text-indigo-400 px-2 py-2 lg:px-3 rounded-lg flex items-center gap-2 text-sm font-semibold transition-all border border-transparent hover:border-white/50"
               >
                 <UserPlus className="w-4 h-4 shrink-0" />
                 <span className="hidden lg:inline">Volunteer Registry</span>
@@ -236,7 +240,7 @@ const App: React.FC = () => {
             {/* Mobile: hamburger */}
             <button
               onClick={() => setMobileNavOpen((o) => !o)}
-              className="md:hidden p-2 -mr-2 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-700/50 transition-colors"
+              className="md:hidden p-2 -mr-2 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-white/10 transition-colors"
               aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
             >
               {mobileNavOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -245,11 +249,11 @@ const App: React.FC = () => {
 
           {/* Mobile menu panel */}
           {mobileNavOpen && (
-            <div className="md:hidden border-t border-slate-700 py-3 flex flex-col gap-0.5">
+            <div className="md:hidden border-t border-white/60 py-3 flex flex-col gap-0.5">
               <div className="px-3 py-2 text-slate-400 text-sm font-medium">{auth.admin.name}</div>
               <button 
                 onClick={() => { setMobileNavOpen(false); setVolunteerError(""); setShowVolunteerForm(true); }}
-                className="text-left px-4 py-3 rounded-lg text-slate-200 hover:bg-slate-700/50 flex items-center gap-3 text-sm font-semibold transition-colors"
+                className="text-left px-4 py-3 rounded-lg text-slate-200 hover:bg-white/10 flex items-center gap-3 text-sm font-semibold transition-colors"
               >
                 <UserPlus className="w-5 h-5 text-slate-400" />
                 Volunteer Registry
@@ -263,7 +267,7 @@ const App: React.FC = () => {
               </button>
               <button 
                 onClick={() => { setMobileNavOpen(false); setAuth(null); }}
-                className="text-left px-4 py-3 rounded-lg text-slate-400 hover:bg-slate-700/50 hover:text-slate-200 flex items-center gap-3 text-sm font-medium transition-colors"
+                className="text-left px-4 py-3 rounded-lg text-slate-400 hover:bg-white/10 hover:text-slate-200 flex items-center gap-3 text-sm font-medium transition-colors"
               >
                 <LogOut className="w-5 h-5" />
                 Log out
@@ -297,14 +301,14 @@ const App: React.FC = () => {
         </div>
 
         {/* Audit Log Table */}
-        <div className="bg-slate-800 rounded-xl shadow-lg border border-slate-700 overflow-hidden mb-8">
-          <div className="p-6 border-b border-slate-700 flex flex-col md:flex-row md:items-center justify-between gap-4 no-print">
+        <div className="bg-black rounded-xl shadow-lg border border-white/60 overflow-hidden mb-8">
+          <div className="p-6 border-b border-white/50 flex flex-col md:flex-row md:items-center justify-between gap-4 no-print">
             <h2 className="text-lg font-bold text-slate-100 flex items-center gap-2">
               <Clock className="w-5 h-5 text-slate-400" />
               Attendance Audit Log
             </h2>
             <div className="flex flex-col sm:flex-row items-center gap-3">
-              <div className="flex items-center gap-2 bg-slate-700/50 border border-slate-600 rounded-lg px-2 h-10 w-full sm:w-auto">
+              <div className="flex items-center gap-2 bg-black border border-white/50 rounded-lg px-2 h-10 w-full sm:w-auto">
                 <Filter className="w-4 h-4 text-slate-400" />
                 <select 
                   className="bg-transparent border-none text-sm text-slate-300 focus:outline-none pr-4"
@@ -322,14 +326,14 @@ const App: React.FC = () => {
                 <input 
                   type="text" 
                   placeholder="Volunteer or Core Member..." 
-                  className="pl-9 pr-4 py-2 border border-slate-600 rounded-lg text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-slate-700/50 transition-all w-full h-10"
+                  className="pl-9 pr-4 py-2 border border-white/50 rounded-lg text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-black transition-all w-full h-10"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
               <button 
                 onClick={() => window.print()}
-                className="p-2 border border-slate-600 rounded-lg hover:bg-slate-700 text-slate-400 transition-all h-10 w-10 flex items-center justify-center"
+                className="p-2 border border-white/50 rounded-lg hover:bg-white/10 text-slate-400 transition-all h-10 w-10 flex items-center justify-center"
               >
                 <Download className="w-4 h-4" />
               </button>
@@ -338,7 +342,7 @@ const App: React.FC = () => {
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-700/50 text-slate-400 font-semibold uppercase text-[10px] tracking-wider border-b border-slate-700">
+              <thead className="bg-black text-slate-400 font-semibold uppercase text-[10px] tracking-wider border-b border-white/50">
                 <tr>
                   <th className="px-6 py-4">Volunteer</th>
                   <th className="px-6 py-4">Team</th>
@@ -349,9 +353,9 @@ const App: React.FC = () => {
                   <th className="px-6 py-4 text-right no-print">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-700">
+              <tbody className="divide-y divide-white/40">
                 {filteredRecords.length > 0 ? filteredRecords.map((record) => (
-                  <tr key={record.id} className="hover:bg-slate-700/30 transition-colors">
+                  <tr key={record.id} className="hover:bg-white/5 transition-colors">
                     <td className="px-6 py-4">
                       <div className="font-semibold text-slate-100">{record.volunteerName}</div>
                       <div className="text-[10px] text-slate-500 font-mono uppercase">{record.id}</div>
@@ -415,7 +419,7 @@ const App: React.FC = () => {
         {/* Schedule & Policy Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 no-print">
           {/* Timetable / Schedule Reference */}
-          <div className="bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-lg">
+          <div className="bg-black p-6 rounded-xl border border-white/60 shadow-lg">
             <h3 className="text-sm font-bold text-slate-100 mb-5 flex items-center gap-2">
               <Calendar className="w-4 h-4 text-indigo-400" />
               Standard Timetable (2024-25)
@@ -424,7 +428,7 @@ const App: React.FC = () => {
               {CLASS_SLOTS.map(slot => (
                 <div 
                   key={slot.id} 
-                  className={`p-3 rounded-xl border flex items-center justify-between transition-all ${slot.isBreak ? 'bg-amber-500/10 border-amber-500/40' : 'bg-slate-700/50 border-slate-600 hover:border-indigo-500/50'}`}
+                  className={`p-3 rounded-xl border flex items-center justify-between transition-all ${slot.isBreak ? 'bg-amber-500/10 border-amber-500/40' : 'bg-black border-white/50 hover:border-indigo-500/50'}`}
                 >
                   <div className="flex items-center gap-3">
                     <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-[10px] font-bold ${slot.isBreak ? 'bg-amber-500/30 text-amber-300' : 'bg-indigo-500/30 text-indigo-300'}`}>
@@ -450,7 +454,7 @@ const App: React.FC = () => {
           </div>
 
           {/* Validation Policy */}
-          <div className="bg-slate-800 text-slate-200 p-7 rounded-xl shadow-xl border border-slate-700 relative overflow-hidden flex flex-col justify-between">
+          <div className="bg-black text-slate-200 p-7 rounded-xl shadow-xl border border-white/60 relative overflow-hidden flex flex-col justify-between">
             <div className="relative z-10">
               <div className="flex items-center justify-between mb-6">
                 <h3 className="text-lg font-bold flex items-center gap-2">
@@ -478,7 +482,7 @@ const App: React.FC = () => {
                 </li>
               </ul>
             </div>
-            <div className="relative z-10 mt-8 pt-6 border-t border-slate-800 flex items-center justify-between">
+            <div className="relative z-10 mt-8 pt-6 border-t border-white/40 flex items-center justify-between">
               <div className="flex flex-col">
                 <span className="text-[10px] text-slate-500 font-bold uppercase">System Authority</span>
                 <span className="text-xs font-semibold text-slate-300">Signifiya Core Team</span>
@@ -499,7 +503,7 @@ const App: React.FC = () => {
           onClick={() => setRecordToDelete(null)}
         >
           <div
-            className="bg-slate-800 rounded-2xl shadow-2xl border border-slate-700 w-full max-w-md overflow-hidden"
+            className="bg-black rounded-2xl shadow-2xl border border-white/60 w-full max-w-md overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-6">
@@ -512,7 +516,7 @@ const App: React.FC = () => {
                   <p className="text-sm text-slate-400 mb-4">
                     This will permanently remove this record from the audit log. This action cannot be undone.
                   </p>
-                  <div className="bg-slate-700/50 rounded-xl border border-slate-600 p-3 text-sm">
+                  <div className="bg-black rounded-xl border border-white/50 p-3 text-sm">
                     <p className="text-slate-200 font-medium">{recordToDelete.volunteerName}</p>
                     <p className="text-slate-500 text-xs mt-0.5">
                       {recordToDelete.date} · {recordToDelete.assignedStartTime} – {recordToDelete.assignedEndTime} · {recordToDelete.coreTeamMember}
@@ -530,7 +534,7 @@ const App: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setRecordToDelete(null)}
-                  className="flex-1 py-3 px-4 border border-slate-600 text-slate-300 font-semibold rounded-xl hover:bg-slate-700 transition-colors"
+                  className="flex-1 py-3 px-4 border border-white/50 text-slate-300 font-semibold rounded-xl hover:bg-white/10 transition-colors"
                 >
                   Cancel
                 </button>
@@ -551,11 +555,11 @@ const App: React.FC = () => {
       {/* Delete Volunteer Warning Modal */}
       {volunteerToDelete && (
         <div
-          className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4"
-          onClick={() => setVolunteerToDelete(null)}
+          className="fixed inset-0 bg-black/70 backdrop-blur-md z-[60] flex items-center justify-center p-4"
+          onClick={() => { setDeleteVolunteerError(""); setVolunteerToDelete(null); }}
         >
           <div
-            className="bg-slate-800 rounded-2xl shadow-2xl border border-slate-700 w-full max-w-md overflow-hidden"
+            className="bg-black rounded-2xl shadow-2xl border border-white/60 w-full max-w-md overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-6">
@@ -568,7 +572,7 @@ const App: React.FC = () => {
                   <p className="text-sm text-slate-400 mb-4">
                     This will permanently remove this volunteer from the registry. Any attendance records for them will also be deleted. This cannot be undone.
                   </p>
-                  <div className="bg-slate-700/50 rounded-xl border border-slate-600 p-3 text-sm">
+                  <div className="bg-black rounded-xl border border-white/50 p-3 text-sm">
                     <p className="text-slate-200 font-medium">{volunteerToDelete.name}</p>
                     <p className="text-slate-500 text-xs mt-0.5">
                       {VOLUNTEER_TEAMS.find(t => t.id === volunteerToDelete.teamId)?.name ?? volunteerToDelete.teamId}
@@ -577,13 +581,19 @@ const App: React.FC = () => {
                       )}
                     </p>
                   </div>
+                  {deleteVolunteerError && (
+                    <p className="mt-3 text-rose-400 text-sm flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      {deleteVolunteerError}
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="flex gap-3 mt-6">
                 <button
                   type="button"
-                  onClick={() => setVolunteerToDelete(null)}
-                  className="flex-1 py-3 px-4 border border-slate-600 text-slate-300 font-semibold rounded-xl hover:bg-slate-700 transition-colors"
+                  onClick={() => { setDeleteVolunteerError(""); setVolunteerToDelete(null); }}
+                  className="flex-1 py-3 px-4 border border-white/50 text-slate-300 font-semibold rounded-xl hover:bg-white/10 transition-colors"
                 >
                   Cancel
                 </button>
@@ -604,8 +614,8 @@ const App: React.FC = () => {
       {/* Attendance Form Modal */}
       {showAttendanceForm && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4">
-          <div className="bg-slate-800 rounded-2xl shadow-2xl border border-slate-700 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in duration-200">
-            <div className="p-6 border-b border-slate-700 flex justify-between items-center bg-slate-800">
+          <div className="bg-black rounded-2xl shadow-2xl border border-white/60 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in duration-200">
+            <div className="p-6 border-b border-white/50 flex justify-between items-center bg-black">
               <div>
                 <h2 className="text-xl font-bold text-slate-100">Mark Official Attendance</h2>
                 <p className="text-xs text-slate-400 font-medium">Verified by Signifiya Core Team</p>
@@ -618,7 +628,7 @@ const App: React.FC = () => {
                 <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Select Volunteer</label>
                 <select 
                   required
-                  className="w-full border border-slate-600 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none bg-slate-700/50 transition-all font-medium"
+                  className="w-full border border-white/50 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none bg-black transition-all font-medium"
                   value={attendanceData.volunteerId}
                   onChange={(e) => setAttendanceData({...attendanceData, volunteerId: e.target.value})}
                 >
@@ -649,7 +659,7 @@ const App: React.FC = () => {
                   <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-nowrap">Service Date</label>
                   <input 
                     required type="date"
-                    className="w-full border border-slate-600 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-700/50 font-medium tabular-nums"
+                    className="w-full border border-white/50 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-black font-medium tabular-nums"
                     value={attendanceData.date}
                     onChange={(e) => setAttendanceData({...attendanceData, date: e.target.value})}
                   />
@@ -657,7 +667,7 @@ const App: React.FC = () => {
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-nowrap">Core Validator</label>
                   <select 
-                    className="w-full border border-slate-600 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-700/50 font-medium"
+                    className="w-full border border-white/50 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-black font-medium"
                     value={attendanceData.coreTeamMember}
                     onChange={(e) => setAttendanceData({...attendanceData, coreTeamMember: e.target.value})}
                   >
@@ -671,7 +681,7 @@ const App: React.FC = () => {
                   <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Shift Starts</label>
                   <input 
                     required type="time"
-                    className="w-full border border-slate-600 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-700/50 tabular-nums font-medium"
+                    className="w-full border border-white/50 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-black tabular-nums font-medium"
                     value={attendanceData.startTime}
                     onChange={(e) => setAttendanceData({...attendanceData, startTime: e.target.value})}
                   />
@@ -680,7 +690,7 @@ const App: React.FC = () => {
                   <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Shift Ends</label>
                   <input 
                     required type="time"
-                    className="w-full border border-slate-600 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-700/50 tabular-nums font-medium"
+                    className="w-full border border-white/50 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-black tabular-nums font-medium"
                     value={attendanceData.endTime}
                     onChange={(e) => setAttendanceData({...attendanceData, endTime: e.target.value})}
                   />
@@ -714,8 +724,8 @@ const App: React.FC = () => {
       {/* Volunteer Management Modal */}
       {showVolunteerForm && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4">
-          <div className="bg-slate-800 rounded-2xl shadow-2xl border border-slate-700 w-full max-w-2xl overflow-hidden animate-in fade-in zoom-in duration-200 max-h-[90vh] flex flex-col">
-            <div className="p-6 border-b border-slate-700 flex justify-between items-center bg-slate-800">
+          <div className="bg-black rounded-2xl shadow-2xl border border-white/60 w-full max-w-2xl overflow-hidden animate-in fade-in zoom-in duration-200 max-h-[90vh] flex flex-col">
+            <div className="p-6 border-b border-white/50 flex justify-between items-center bg-black">
               <div>
                 <h2 className="text-xl font-bold text-slate-100">Volunteer Registry</h2>
                 <p className="text-xs text-slate-400 font-medium">Manage volunteer profiles and team assignments</p>
@@ -725,14 +735,14 @@ const App: React.FC = () => {
             
             <div className="flex-1 overflow-y-auto p-6 space-y-8">
               {/* Add Volunteer Section */}
-              <form onSubmit={handleAddVolunteer} className="bg-slate-700/50 p-5 rounded-2xl border border-slate-600 space-y-4">
+              <form onSubmit={handleAddVolunteer} className="bg-black p-5 rounded-2xl border border-white/50 space-y-4">
                 <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Register New Volunteer</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1">
                     <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Full Name</label>
                     <input 
                       required type="text" placeholder="e.g. Alex Johnson"
-                      className="w-full border border-slate-600 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-700/50 font-medium"
+                      className="w-full border border-white/50 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-black font-medium"
                       value={newVolunteer.name}
                       onChange={(e) => setNewVolunteer({...newVolunteer, name: e.target.value})}
                     />
@@ -740,7 +750,7 @@ const App: React.FC = () => {
                   <div className="space-y-1">
                     <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Assign Team</label>
                     <select 
-                      className="w-full border border-slate-600 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-700/50 font-medium cursor-pointer"
+                      className="w-full border border-white/50 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-black font-medium cursor-pointer"
                       value={newVolunteer.teamId}
                       onChange={(e) => setNewVolunteer({...newVolunteer, teamId: e.target.value})}
                     >
@@ -751,7 +761,7 @@ const App: React.FC = () => {
                     <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Roll No.</label>
                     <input 
                       type="text" placeholder="e.g. 21CS001"
-                      className="w-full border border-slate-600 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-700/50 font-medium"
+                      className="w-full border border-white/50 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-black font-medium"
                       value={newVolunteer.rollNo}
                       onChange={(e) => setNewVolunteer({...newVolunteer, rollNo: e.target.value})}
                     />
@@ -760,7 +770,7 @@ const App: React.FC = () => {
                     <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Registration No.</label>
                     <input 
                       type="text" placeholder="e.g. 2021ABC123"
-                      className="w-full border border-slate-600 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-700/50 font-medium"
+                      className="w-full border border-white/50 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-black font-medium"
                       value={newVolunteer.registrationNo}
                       onChange={(e) => setNewVolunteer({...newVolunteer, registrationNo: e.target.value})}
                     />
@@ -768,7 +778,7 @@ const App: React.FC = () => {
                   <div className="space-y-1">
                     <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Year</label>
                     <select 
-                      className="w-full border border-slate-600 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-700/50 font-medium cursor-pointer"
+                      className="w-full border border-white/50 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-black font-medium cursor-pointer"
                       value={newVolunteer.year}
                       onChange={(e) => setNewVolunteer({...newVolunteer, year: e.target.value})}
                     >
@@ -778,12 +788,24 @@ const App: React.FC = () => {
                   <div className="space-y-1">
                     <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Department</label>
                     <select 
-                      className="w-full border border-slate-600 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-700/50 font-medium cursor-pointer"
+                      className="w-full border border-white/50 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-black font-medium cursor-pointer"
                       value={newVolunteer.department}
                       onChange={(e) => setNewVolunteer({...newVolunteer, department: e.target.value})}
                     >
                       {DEPARTMENTS.map(d => <option key={d} value={d}>{d}</option>)}
                     </select>
+                    {newVolunteer.department === "Other" && (
+                      <>
+                        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mt-2">Specify department</label>
+                        <input 
+                          type="text" 
+                          placeholder="e.g. Aeronautical, Biotech"
+                          className="w-full border border-white/50 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-black font-medium"
+                          value={departmentOther}
+                          onChange={(e) => setDepartmentOther(e.target.value)}
+                        />
+                      </>
+                    )}
                   </div>
                 </div>
                 {volunteerError && (
@@ -800,13 +822,13 @@ const App: React.FC = () => {
               <div className="space-y-4">
                 <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] flex items-center justify-between">
                   Registered Personnel
-                  <span className="bg-slate-700 text-slate-200 px-2 py-0.5 rounded-full text-[9px] tabular-nums font-bold">{volunteers.length} Active</span>
+                  <span className="bg-white/20 text-slate-200 px-2 py-0.5 rounded-full text-[9px] tabular-nums font-bold">{volunteers.length} Active</span>
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {volunteers.map(v => {
                     const team = VOLUNTEER_TEAMS.find(t => t.id === v.teamId);
                     return (
-                      <div key={v.id} className="flex items-center justify-between p-3.5 rounded-2xl border border-slate-600 bg-slate-700/30 hover:border-indigo-500/50 transition-all group relative overflow-hidden">
+                      <div key={v.id} className="flex items-center justify-between p-3.5 rounded-2xl border border-white/50 bg-black hover:border-indigo-500/50 transition-all group relative overflow-hidden">
                         <div className="flex items-center gap-3">
                           <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-sm font-black shadow-sm ${team?.color.split(' ')[0]} ${team?.color.split(' ')[1]}`}>
                             {v.name[0]}
@@ -832,7 +854,7 @@ const App: React.FC = () => {
                     );
                   })}
                   {volunteers.length === 0 && (
-                    <div className="col-span-full py-16 text-center bg-slate-700/30 rounded-2xl border-2 border-dashed border-slate-600">
+                    <div className="col-span-full py-16 text-center bg-black rounded-2xl border-2 border-dashed border-white/50">
                       <Users className="w-12 h-12 text-slate-500 mx-auto mb-3" />
                       <p className="text-slate-400 text-sm font-bold">No volunteers found in registry</p>
                       <p className="text-slate-500 text-xs">Add a new volunteer using the form above</p>
@@ -842,7 +864,7 @@ const App: React.FC = () => {
               </div>
             </div>
             
-            <div className="p-4 bg-slate-800 border-t border-slate-700">
+            <div className="p-4 bg-black border-t border-white/50">
               <button onClick={() => setShowVolunteerForm(false)} className="w-full py-3 text-slate-400 font-bold text-sm hover:text-slate-200 transition-all uppercase tracking-widest">Close Registry</button>
             </div>
           </div>
@@ -852,9 +874,9 @@ const App: React.FC = () => {
       {/* Footer */}
       <footer className="mt-16 text-center no-print">
         <div className="flex justify-center items-center gap-4 mb-4 opacity-30">
-          <div className="h-px w-12 bg-slate-600"></div>
+          <div className="h-px w-12 bg-white/50"></div>
           <ShieldCheck className="w-4 h-4 text-slate-500" />
-          <div className="h-px w-12 bg-slate-600"></div>
+          <div className="h-px w-12 bg-white/50"></div>
         </div>
         <p className="text-slate-500 text-[9px] uppercase tracking-[0.4em] font-black">
           Signifiya Official Academic Audit Log &bull; Secure Protocol 2.4.1
@@ -872,7 +894,7 @@ interface StatCardProps {
 }
 
 const StatCard: React.FC<StatCardProps> = ({ title, value, icon, color }) => (
-  <div className="bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-lg flex items-center gap-5 group hover:border-indigo-500/50 transition-all cursor-default">
+  <div className="bg-black p-6 rounded-2xl border border-white/60 shadow-lg flex items-center gap-5 group hover:border-indigo-500/50 transition-all cursor-default">
     <div className={`${color} p-4 rounded-xl group-hover:scale-110 transition-all`}>
       {icon}
     </div>
